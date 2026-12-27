@@ -1,0 +1,64 @@
+/* Mira teması (2026-12-11 onaylı taslak). Açık varsayılan: beyaz panel, lavanta
+   kullanıcı balonu, sade Mira yazısı. html.dark: füme cam, tek derin mor ışık. app.html temel stillerinin üstüne yazar. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sub { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --me { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --field { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --chip { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --page { syntax: '<color>'; inherits: true; initial-value: transparent; }
+:root {
+  --side: transparent; --page: #F6F5FB; --rail: #F0EEF8; --bg: #FFFFFF; --text: #1E1B2E; --sub: #6E6A86;
+  --line: #E6E3F1; --me: #E9E5FB; --me-text: #2A2450; --accent: #7F77DD; --accent2: #5B52C9; --chip: #F3F1FB;
+  --ok: #2E9D6A; --field: #FFFFFF; --edge: #E6E3F1; --edge-hi: rgba(91,82,201,.45);
+  --shadow: 0 6px 24px rgba(40,30,90,.08); --glow1: transparent;
+  --hud-bg: #efeef4; --hud-text: #3C3489; --hud-dim: #534AB7;
+  transition: --bg .6s ease, --text .6s ease, --sub .6s ease, --line .6s ease, --me .6s ease, --field .6s ease,
+              --chip .6s ease, --page .6s ease;
+}
+html.dark {
+  --page: #08070E; --rail: #0D0B16; --bg: rgba(18,16,30,.78); --text: #E8E6FA; --sub: #8E88C8;
+  --line: rgba(175,169,236,.12); --me: rgba(83,74,183,.28); --me-text: #ECEAFD; --accent: #8F87EA; --accent2: #AFA9EC;
+  --chip: rgba(175,169,236,.08); --ok: #5CCB97; --field: rgba(10,9,18,.7); --edge: rgba(175,169,236,.22);
+  --edge-hi: rgba(206,203,246,.55); --shadow: 0 10px 30px rgba(0,0,0,.35); --glow1: rgba(83,74,183,.25);
+  --hud-bg: #07060C; --hud-text: #CECBF6; --hud-dim: #8f86e0;
+}
+html, body { background: var(--page); color: var(--text); }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(60% 60% at 65% 40%, var(--glow1), transparent 70%); }
+
+/* katman sırası: sohbet < sesli mod zemini < küre çizimi < sesli mod yazıları */
+#chat { z-index: 1; } #hudBg { z-index: 2; } #fx, #orb3d { z-index: 3; } .hud { z-index: 4; }
+
+nav.rail { background: var(--rail); }
+nav.rail button.on, nav.rail button:hover { background: var(--bg); color: var(--accent2); box-shadow: var(--shadow); }
+aside { background: transparent; padding: 18px 14px; }
+.brand img { filter: drop-shadow(0 0 8px rgba(190,120,240,.45)); }
+.item { border-radius: 10px; font-size: 14.5px; }
+.item:hover, #history .item.on { background: var(--chip); }
+#history .item.on { color: var(--text); font-weight: 600; }
+.group { font-size: 13px; font-weight: 600; color: var(--sub); padding: 18px 10px 6px; }
+.badge { color: var(--accent2); background: var(--chip); }
+
+main { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+       margin: 10px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+header { border-bottom: 1px solid var(--line); padding: 14px 20px; }
+body.empty header { border-bottom-color: transparent; }
+.state { color: var(--sub); background: var(--chip); }
+.state i { background: var(--accent); }
+
+.me { background: var(--me); color: var(--me-text); border-radius: 20px; padding: 12px 18px; max-width: 72%; line-height: 1.5; }
+.mira { color: var(--text); font: 15.5px/1.65 "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+.mira.fail { color: var(--text); }
+.mira.fail::before { content: "?"; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px;
+  border-radius: 7px; background: var(--chip); border: 1px solid var(--line); color: var(--accent2); font-weight: 700; font-size: 12px; }
+.note { background: var(--chip); border: 1px solid var(--line); border-radius: 12px; font-size: 12.5px; }
+#hero h1 { color: var(--text); font: 400 34px/1.2 Georgia, "Cambria", serif; }
+
+form { background: var(--field); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+form:focus-within { border-color: var(--edge-hi); }
+#talk img { filter: drop-shadow(0 0 10px rgba(190,120,240,.5)); }
+button.send { background: var(--accent); border-radius: 12px; }
+button.send:hover { background: var(--accent2); }
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background: rgba(91,82,201,.2); border-radius: 6px; }

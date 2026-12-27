@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>M.I.R.A.</title>
+<style>
+  /* sade sohbet düzeni: ortada okunaklı sütun, Mira'nın cevapları baloncuksuz, altta yuvarlak yazma kutusu */
+  :root { --ox: 50%; --oy: 50%; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--side); color: var(--text);
+               font: 15px/1.65 "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+  #chat { position: absolute; inset: 0; display: flex; transition: filter .6s ease, opacity .6s ease, transform .6s ease; }
+  body.voice #chat { filter: blur(14px); opacity: 0; transform: scale(.97); pointer-events: none; }
+  /* yan panel */
+  /* simge şeridi */
+  nav.rail { width: 64px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 0; }
+  nav.rail button { width: 40px; height: 40px; border-radius: 12px; }
+  nav.rail .grow { flex: 1; }
+  aside { width: 264px; flex: none; display: flex; flex-direction: column; padding: 12px 10px; gap: 4px;
+          transition: margin-left .3s ease, opacity .3s ease; }
+  body.collapsed aside { margin-left: -264px; opacity: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 12px; font-weight: 650; font-size: 20px; }
+  .brand img { width: 30px; height: 30px; }
+  .brand button { margin-left: auto; }
+  .item { display: flex; align-items: center; gap: 10px; width: 100%; height: auto; padding: 8px 10px; border-radius: 10px;
+          font: inherit; font-size: 14px; color: var(--text); text-align: left; justify-content: flex-start; }
+  .item.new { color: var(--accent2); font-weight: 500; }
+  .group { color: var(--sub); font-size: 12px; padding: 14px 10px 4px; }
+  #history { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+  .badge { margin-left: auto; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; }
+  .badge:empty { display: none; }
+  #upcoming .muted { font-size: 13px; padding: 3px 10px; color: var(--sub); }
+  #history .empty-note { font-size: 12.5px; padding: 4px 10px; margin: 0; color: var(--sub); opacity: .8; }
+  #history .item { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sub); }
+  #history .item.on { background: var(--line); color: var(--text); }
+  /* ana kart: yuvarlak köşeli */
+  main { flex: 1; min-width: 0; margin: 8px 8px 8px 0; background: var(--bg); border-radius: 16px;
+         border: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden; }
+  body.collapsed main { margin-left: 8px; }
+  #openSide { display: none; } body.collapsed #openSide { display: grid; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 18px; }
+  #orbHead { width: 28px; height: 28px; flex: none; transition: opacity .3s; }
+  body.empty #orbHead { opacity: 0; }
+  header b { font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .state { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; padding: 5px 12px;
+           border-radius: 99px; white-space: nowrap; }
+  .state i { width: 8px; height: 8px; border-radius: 50%; }
+  body.busy .state i { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.5); opacity: .45; } }
+  .note { align-self: center; font-size: 12.5px; color: var(--sub); background: var(--line); padding: 4px 12px; border-radius: 12px; }
+  .win { display: flex; gap: 2px; margin-left: 6px; }
+  .win button { border-radius: 8px; width: 34px; height: 30px; }
+  .win button.x:hover { background: #c42b1c; color: #fff; }
+  body:not(.app) .win { display: none; }
+  #log { flex: 1; overflow-y: auto; padding: 8px 20px 24px; }
+  .col { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  #hero { display: none; flex-direction: column; align-items: center; gap: 18px; margin: auto 0 30px; }
+  body.empty #hero { display: flex; } body.empty #log { display: none; }
+  .mid { flex: 1; min-height: 0; display: flex; }
+  .center { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  body.empty .center { justify-content: center; } body.empty footer { flex: none; margin-bottom: auto; padding-bottom: 12vh; }
+  #orbHero { width: 96px; height: 96px; }
+  #hero h1 { margin: 0; font: 400 34px/1.2 Georgia, "Cambria", serif; letter-spacing: -.3px; }
+  .msg { animation: rise .25s ease-out; white-space: pre-wrap; word-wrap: break-word; }
+  .me { align-self: flex-end; max-width: 80%; background: var(--me); padding: 9px 16px; border-radius: 18px; }
+  .mira { align-self: stretch; font: 16.5px/1.7 Georgia, "Cambria", serif; }
+  .mira.fail { color: #d85a30; }
+  .typing span { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%;
+                 background: var(--accent); animation: dot 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+  footer { padding: 0 20px 22px; }
+  form { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 4px; background: var(--field);
+         border: 1px solid var(--line); border-radius: 22px; padding: 14px 14px 10px 18px;
+         box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05); transition: border-color .2s; }
+  body.empty form { width: min(720px, 100%); }
+  form:focus-within { border-color: var(--accent); }
+  .bar { display: flex; align-items: center; gap: 8px; }
+  .hint { font-size: 12.5px; color: var(--sub); } .grow { flex: 1; }
+  #talk { width: 44px; height: 44px; padding: 0; background: transparent; }
+  #talk:hover, body[data-state="listening"] #talk { animation: breathe 3s ease-in-out infinite; }  /* sürekli nefes, camlı formu her karede yeniden çizdiriyordu (%18 ekran kartı) */
+  #talk img { width: 100%; height: 100%; }
+  @keyframes breathe { 50% { transform: scale(1.08) rotate(8deg); } }
+  textarea { width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font: inherit;
+             font-size: 15.5px; padding: 6px 0; max-height: 180px; min-height: 24px; }
+  textarea::placeholder { color: var(--sub); }
+  button { border: 0; cursor: pointer; border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center;
+           background: transparent; color: var(--sub); flex: none; transition: background .15s, color .15s; }
+  button:hover { background: var(--line); color: var(--text); }
+  button.send { background: var(--accent); color: #fff; border-radius: 12px; }
+  button.send:hover { background: var(--accent2); }
+  #mic .slash { display: none; }
+  body.micoff #mic { color: #E5484D; background: rgba(229,72,77,.12); }
+  body.micoff #mic .slash { display: inline; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* sesli mod katmanı: küreden dışa açılan daire */
+  #hudBg { position: absolute; inset: 0; background: var(--hud-bg); clip-path: circle(0 at var(--ox) var(--oy));
+           transition: clip-path .75s cubic-bezier(.65,0,.35,1); pointer-events: none; }
+  body.voice #hudBg { clip-path: circle(150vmax at var(--ox) var(--oy)); pointer-events: auto; }
+  #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #orb3d { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
+  .hud { position: absolute; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+  body.voice .hud { opacity: 1; transition-delay: .45s; pointer-events: auto; }
+  #cap { left: 0; right: 0; top: calc(50% + 19vmin); text-align: center; }
+  #hState { color: var(--hud-text); font-size: 26px; font-weight: 500; }
+  #hLine { color: var(--sub); font-size: 18px; margin: 10px auto 0; max-width: 70vw; min-height: 26px; }
+  #back { left: 50%; bottom: 26px; transform: translateX(-50%); width: auto; height: auto; border-radius: 18px;
+          padding: 8px 16px; font: inherit; font-size: 13px; color: var(--hud-dim); border: 1px solid var(--line); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+</style>
+<link rel="stylesheet" href="agent.css">
+<link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="panels.css">
+<link rel="stylesheet" href="live.css">
+</head>
+<body class="empty">
+<div id="chat">
+  <nav class="rail pywebview-drag-region">
+    <button class="on" id="railChat" data-name="Sohbet"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></button>
+    <span id="railSecs"></span>
+    <span class="grow"></span>
+    <button id="theme" title="Açık / koyu"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button>
+  </nav>
+  <aside>
+    <div class="brand pywebview-drag-region"><img src="mira-512.png" alt="">M.I.R.A.<button id="closeSide" title="Paneli kapat"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div>
+    <button class="search" id="findBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Bir iş ara…<kbd>Ctrl K</kbd></button>
+    <div id="chatSide" class="sideBody">
+    <button class="item new" id="newChat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Yeni sohbet</button>
+    <button class="item" id="remindBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2"/></svg>Hatırlatmalar<span class="badge" id="remindCount"></span></button>
+    <div class="group">Son sohbetler</div>
+    <div id="history"><p class="muted empty-note">Konuştukça sohbetleriniz burada birikir.</p></div>
+    <div class="group" id="upTitle" hidden>Yaklaşan</div>
+    <div id="upcoming"></div>
+    </div>
+    <div id="secSide" class="sideBody" hidden></div>
+    <button class="item" id="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ayarlar</button>
+  </aside>
+  <main>
+  <header class="pywebview-drag-region">
+    <button id="openSide" title="Paneli aç"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+    <div id="orbHead"></div>
+    <b id="title">Yeni sohbet</b>
+    <span class="state"><i></i><span id="status">Açılıyor</span></span>
+    <button id="learnBtn" title="Öğrenme notu bırak: bu sohbet kaydedilir, Claude bir sonraki oturumda inceleyip Mira'yı iyileştirir (internete gitmez)"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
+    <button id="voiceBtn" title="Sesli sohbet"><svg viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/></svg></button>
+    <div class="win">
+      <button id="wMin" title="Simge durumuna küçült"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+      <button id="wMax" title="Ekranı kapla"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+      <button id="wClose" class="x" title="Kapat (Mira arka planda çalışır)"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+    </div>
+  </header>
+  <div class="mid"><div class="center">
+  <div id="hero"><div id="orbHero"></div><h1 id="hello">Merhaba patron</h1></div>
+  <div id="log"><div class="col" id="col"></div></div>
+  <footer>
+    <div id="listen" class="off"><canvas id="lwave"></canvas><div class="lt"><small>Duyduğum</small><p id="heard"></p></div>
+      <span class="lhint">Konuşun, bitince ben anlarım</span></div>
+    <div id="sugg"></div>
+    <form id="f">
+      <textarea id="in" rows="1" placeholder="Mira'ya yazın ya da 'Hey Mira' deyin…"></textarea>
+      <div class="bar">
+      <span class="hint" id="hint">Türkçe · yerel</span>
+      <span class="grow"></span>
+      <button type="button" id="mic" title="Mikrofonu kapat" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M4 4l16 16"/></svg></button>
+      <button type="submit" class="send" title="Gönder"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button type="button" id="talk" title="Sesli sohbet"><img src="mira-512.png" alt=""></button>
+      </div>
+    </form>
+  </footer>
+  </div>
+  <section id="live" aria-label="Canlı bilgiler">
+    <div class="lsec" id="lMusic" hidden><h4>Şimdi çalıyor</h4><div class="card" data-sec="music">
+      <div class="np"><div class="cover"></div><div class="npt"><b id="npTitle"></b><small id="npArtist"></small></div></div>
+      <div class="prog" id="npProg" hidden><i id="npBar"></i></div>
+      <div class="ctrls"><span id="npTime"></span><span class="eq" id="npEq"><i></i><i></i><i></i><i></i></span>
+        <span class="mbtn"><button data-run="önceki şarkı" title="Önceki"><svg viewBox="0 0 24 24"><path d="M19 5 9 12l10 7zM5 5v14"/></svg></button><button id="npPlay" title="Durdur / devam"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button data-run="sonraki şarkı" title="Sonraki"><svg viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zM19 5v14"/></svg></button></span></div>
+    </div></div>
+    <div class="lsec" id="lSys"><h4>Bilgisayar</h4><div class="card sys" data-sec="pulse" title="Durum ve bakım panelini aç">
+      <div class="g" id="gCpu"><div class="ring"></div><div><b>İşlemci</b><small></small></div></div>
+      <div class="g" id="gGpu"><div class="ring"></div><div><b>Ekran kartı</b><small></small></div></div>
+      <div class="g" id="gMem"><div class="ring"></div><div><b>Bellek</b><small></small></div></div>
+      <div class="g" id="gVol"><div class="ring"></div><div><b>Ses</b><small></small></div></div>
+    </div></div>
+    <div class="lsec" id="lUp"><h4>Yaklaşan</h4><div class="card up" data-sec="bell" title="Hatırlatmalar panelini aç" id="upList"></div></div>
+  </section>
+  </div>
+  </main>
+</div>
+<div id="hudBg"></div>
+<canvas id="fx"></canvas>
+<canvas id="orb3d"></canvas>
+<div class="hud" id="cap"><div id="hState"></div><div id="hLine"></div></div>
+<button class="hud" id="back">Esc · yazışmaya dön</button>
+<script src="liquid.js"></script>
+<script>
+"use strict";
+// Mira uygulama penceresi: mesajlaşma + sesli mod (tam ekran HUD) tek sayfada, aralarında yumuşak geçiş.
+// Python → JS: window.mira.*   JS → Python: pywebview.api.send(text) / listen() / voice(on)
+const $ = id => document.getElementById(id);
+const api = () => window.pywebview && window.pywebview.api;
+// tema: açık varsayılan, ay simgesiyle koyu; seçim hatırlanır
+const dark = { get matches() { return document.documentElement.classList.contains("dark"); } };
+if (localStorage.getItem("tema") === "koyu") document.documentElement.classList.add("dark");
+const PALETTE = {
+  dark:  { core: ["#A78BFA", "#7F77DD", "#E879F9"], blend: "lighter", coreAlpha: .36 },
+  light: { core: ["#7F77DD", "#85B7EB", "#ED93B1"], blend: "source-over", coreAlpha: .45 },
+};
+const STATUS = { starting: "Açılış kontrolleri", degraded: "Yazılı sohbet",
+  idle: "Hazır", listening: "Dinliyorum", processing: "Düşünüyorum", speaking: "Konuşuyor" };
+const CAPTION = { idle: "", listening: "Dinliyorum", processing: "Düşünüyorum", speaking: "" };
+const MOTION = { idle: [.6, .6, .7], listening: [1, 1, 1], processing: [1, 2.6, .6], speaking: [1, 1.2, 1.8] };  // [-, akış hızı, dalgalanma]
+
+// ---------- mesajlaşma ----------
+let typing = null, state = "idle", voice = false;
+function add(role, text, ok = true) {
+  if (typing) { typing.remove(); typing = null; }
+  const m = document.createElement("div");
+  m.className = `msg ${role}${ok ? "" : " fail"}`; m.textContent = text;          // her zaman düz yazı
+  document.body.classList.remove("empty");
+  $("col").append(m); $("log").scrollTop = $("log").scrollHeight;
+  if (voice) $("hLine").textContent = role === "me" ? `“${text}”` : text;
+}
+let live = null;                                                       // akan Mira cevabı
+function stream(sentence) {
+  if (typing) { typing.remove(); typing = null; }
+  if (!live) { live = document.createElement("div"); live.className = "msg mira"; $("col").append(live);
+               document.body.classList.remove("empty"); }
+  live.textContent += (live.textContent ? " " : "") + sentence;
+  $("log").scrollTop = $("log").scrollHeight;
+  if (voice) $("hLine").textContent = live.textContent;
+}
+function done(ok = true) {
+  if (typing) { typing.remove(); typing = null; }
+  if (live && !ok) live.classList.add("fail");
+  live = null;
+}
+function setState(s) {
+  state = s; $("status").textContent = STATUS[s] || STATUS.idle; $("hState").textContent = CAPTION[s] ?? "";
+  document.body.dataset.state = STATUS[s] ? s : "idle";
+  document.body.classList.toggle("busy", ["listening", "processing", "speaking"].includes(s));
+  if (s === "processing" && !typing && !voice) {
+    typing = document.createElement("div"); typing.className = "msg mira typing";
+    typing.innerHTML = "<span></span><span></span><span></span>"; document.body.classList.remove("empty"); $("col").append(typing);
+    $("log").scrollTop = $("log").scrollHeight;
+  }
+}
+const box = $("in");
+box.addEventListener("input", () => { box.style.height = "auto"; box.style.height = box.scrollHeight + "px"; });
+box.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("f").requestSubmit(); } });
+{ const h = new Date().getHours();
+  $("hello").textContent = (h < 6 ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar") + ", patron"; }
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = $("in").value.trim(); if (!text) return;
+  box.value = ""; box.style.height = "auto"; add("me", text); setState("processing");
+  api() ? api().send(text) : setTimeout(() => { add("mira", "Bu bir önizleme; gerçek cevaplar Mira açıkken gelir."); setState("idle"); }, 900);
+});
+
+// ---------- sesli mod geçişi ----------
+// küre yeri: boşken karşılamadaki büyük yer, sonra başlıktaki küçük yer (x, y, yarıçap)
+function slot() {
+  const r = $(document.body.classList.contains("empty") ? "orbHero" : "orbHead").getBoundingClientRect();
+  return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2];
+}
+let base = null;                                                      // yumuşatılmış küre yeri
+function setVoice(on, fromPython = false) {
+  if (voice === on) return;
+  voice = on;
+  const [ox, oy] = slot();
+  document.body.style.setProperty("--ox", ox + "px"); document.body.style.setProperty("--oy", oy + "px");
+  document.body.classList.toggle("voice", on);
+  if (on) { $("hLine").textContent = ""; setState(state); }
+  if (!fromPython && api()) api().voice(on);
+}
+$("voiceBtn").onclick = $("talk").onclick = () => { if (micOff) { setMicOff(false); if (api()) api().mic(false); } api() ? api().listen() : setVoice(true); };
+$("back").onclick = () => setVoice(false);
+let micOff = false;
+function setMicOff(off) {
+  micOff = off;
+  document.body.classList.toggle("micoff", off);
+  const b = $("mic");
+  b.title = off ? "Mikrofonu aç" : "Mikrofonu kapat";
+  b.setAttribute("aria-pressed", String(off));
+  $("in").placeholder = off ? "Mira'ya yazın (mikrofon kapalı)" : "Mira'ya yazın ya da 'Hey Mira' deyin…";
+}
+$("mic").onclick = () => {
+  const want = !micOff;
+  if (!api()) return setMicOff(want);
+  Promise.resolve(api().mic(want)).then(setMicOff);
+};
+addEventListener("keydown", e => { if (e.key === "Escape" && voice) setVoice(false); });
+
+// ---------- çizim: küre başlıktan ortaya süzülür ----------
+const cv = $("fx"), x = cv.getContext("2d");
+let W, H, dpr, level = 0, k = 0, last = performance.now();
+const motion = [...MOTION.idle];
+function resize() { dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
+addEventListener("resize", resize); resize();
+const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const IDLE_MS = 1000 / 15;                                            // beklerken başlıktaki küçük küre: 15 kare/sn
+function frame(now) {
+  if (!voice && k === 0 && (state === "idle" || state === "degraded") && level < .01 && now - last < IDLE_MS) {
+    setTimeout(requestAnimationFrame, IDLE_MS - (now - last), frame);
+    return;
+  }
+  const dt = Math.min(.07, (now - last) / 1000), t = now / 1000; last = now;
+  k = Math.max(0, Math.min(1, k + (voice ? dt : -dt) / .8));           // geçiş ilerlemesi 0 → 1 (0,8 sn)
+  const e = ease(k), m = MOTION[state] || MOTION.idle;
+  for (let i = 0; i < 3; i++) motion[i] += (m[i] - motion[i]) * Math.min(1, dt * 4);
+  if (state !== "speaking") level *= .9;
+
+  const P = dark.matches ? PALETTE.dark : PALETTE.light;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  const goal = slot(); base = base || goal;
+  for (let i = 0; i < 3; i++) base[i] += (goal[i] - base[i]) * Math.min(1, dt * 6);
+  const [sx, sy, sr] = base, full = Math.min(W, H) / 460, s0 = sr / 74;
+  const cx = sx + (W / 2 - sx) * e, cy = sy + (H / 2 - 30 - sy) * e;
+  const S = s0 + (full - s0) * e;                                      // yerinde küçük, sesli modda tam boy
+  const br = 1 + .035 * Math.sin(t * 2.6) + .08 * level;
+  const q = miraLiquid.ready ? Math.max(0, Math.min(1, (k - .35) / .55)) : 0, solid = q * q * (3 - 2 * q);   // 2B → 3B
+  miraLiquid.draw(cx, cy, 70 * S * br, solid, dt, motion[1], motion[2], level);
+  x.lineCap = "round";
+
+  x.globalCompositeOperation = P.blend;                                // sıvı çekirdek: her zaman görünür
+  const wob = motion[2] * (1 + 2.5 * level);
+  for (let j = 0; j < 3; j++) {
+    x.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const a = i / 72 * 6.283;
+      const r = 74 * S * br * (1 + .1 * wob * Math.sin(3 * a + t * 1.3 * motion[1] + j * 2) + .06 * wob * Math.sin(5 * a - t * .9 + j));
+      const px = cx + Math.cos(a) * r + 10 * S * Math.sin(t * .7 + j * 2), py = cy + Math.sin(a) * r + 8 * S * Math.cos(t * .8 + j);
+      i ? x.lineTo(px, py) : x.moveTo(px, py);
+    }
+    x.fillStyle = P.core[j]; x.globalAlpha = (P.coreAlpha + (1 - e) * .1) * (1 - solid); x.fill();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+
+$("closeSide").onclick = () => document.body.classList.add("collapsed");
+$("openSide").onclick = () => document.body.classList.remove("collapsed");
+$("newChat").onclick = () => { $("col").replaceChildren(); document.body.classList.add("empty"); $("title").textContent = "Yeni sohbet";
+                               api() && api().new_chat(); };
+$("theme").onclick = () => {                                           // tüm pencere tek parça geçer
+  const root = document.documentElement;
+  const flip = () => { const on = root.classList.toggle("dark"); localStorage.setItem("tema", on ? "koyu" : "açık"); };
+  if (!document.startViewTransition) return flip();
+  root.classList.add("theming");
+  document.startViewTransition(flip).finished.finally(() => root.classList.remove("theming"));
+};
+$("remindBtn").onclick = () => miraPanels.open("bell");
+function upcoming(items) {                                              // [{when, label}] yaklaşan alarm/hatırlatmalar
+  $("remindCount").textContent = items.length || "";
+  $("upTitle").hidden = !items.length;
+  $("upcoming").replaceChildren(...items.slice(0, 6).map(u => {
+    const d = document.createElement("div"); d.className = "muted"; d.textContent = `⏰ ${u.when} — ${u.label}`; return d; }));
+}
+setInterval(async () => { if (api() && api().upcoming) upcoming(await api().upcoming()); }, 30000);
+addEventListener("pywebviewready", async () => { if (api().upcoming) upcoming(await api().upcoming()); });
+$("learnBtn").onclick = async () => {                                    // sohbeti yerel öğrenme notu olarak kaydet
+  const items = [...$("col").children].filter(m => m.classList.contains("msg") && !m.classList.contains("typing"))
+    .map(m => ({ role: m.classList.contains("me") ? "kullanıcı" : "mira", text: m.textContent, ok: !m.classList.contains("fail") }));
+  const n = document.createElement("div"); n.className = "note";
+  if (!items.length) n.textContent = "Kaydedilecek bir sohbet yok.";
+  else n.textContent = api() ? await api().learn(items) : "Önizleme: not kaydedilmedi.";
+  document.body.classList.remove("empty"); $("col").append(n); $("log").scrollTop = $("log").scrollHeight;
+};
+$("wMin").onclick = () => api() && api().minimize();
+$("wMax").onclick = () => api() && api().toggle_maximize();
+$("wClose").onclick = () => api() && api().hide();
+addEventListener("pywebviewready", () => document.body.classList.add("app"));
+function history(items) {                                               // [{id, title, on}]
+  if (!items.length) {
+    const p = document.createElement("p"); p.className = "muted empty-note"; p.textContent = "Konuştukça sohbetleriniz burada birikir.";
+    return $("history").replaceChildren(p);
+  }
+  $("history").replaceChildren(...items.map(h => {
+    const b = document.createElement("button"); b.className = "item" + (h.on ? " on" : "");
+    b.textContent = h.title; b.title = h.title; b.onclick = () => api() && api().open_chat(h.id);
+    if (h.on) $("title").textContent = h.title; return b;
+  }));
+}
+
+window.mira = {
+  history, stream, done, upcoming,
+  hint: text => { $("hint").textContent = text; },
+  add, state: setState,
+  voice: on => setVoice(on, true),
+  micOff: setMicOff,
+  welcome: text => { $("hello").textContent = text; },
+  voiceWelcome: text => { $("hLine").textContent = text; },
+  level: v => { level = Math.max(level, Math.min(1, v)); },
+};
+
+// tasarım önizlemesi (Python yokken)
+setTimeout(() => {
+  if (api() || $("col").children.length || !location.hash.includes("demo")) return;
+  history([{ title: "Sakin şarkı önerisi", on: true }, { title: "Ses ve parlaklık ayarları" },
+           { title: "Kuantum bilgisayar nedir" }, { title: "Akşam yemeği tarifi" }]);
+  add("mira", "Günaydın patron. Sistemler kontrol edildi, her şey hazır.");
+  add("me", "Sesi yüzde otuz yap"); add("mira", "Ses düzeyi yüzde otuz.");
+  add("me", "Bana sakin bir şarkı aç"); add("mira", "Birsen Tezer, Şarkıcının Şarkısı çalıyor.");
+  setState("idle");
+  const L = window.miraLive; if (!L) return;
+  window.mira.chips([{ text: "Ses %30" }, { text: "Ses %30", undo: "sesi yüzde elli yap" }]);
+  L.meta("09:14", 12); L.music({ title: "Şarkıcının Şarkısı", artist: "Birsen Tezer", playing: true, pos: 98, dur: 232 });
+  L.system({ cpu: 18, gpu: { used: 3.1, total: 8 }, mem: { pct: 58, used: 9.3, total: 16 }, volume: 30 });
+  L.upcoming([{ when: "10:30", label: "Toplantı hatırlatması" }, { when: "13:00", label: "İlaç saati" }]);
+  L.suggest([{ label: "Saat kaç?", cmd: "saat kaç" }, { label: "Hava nasıl?", cmd: "hava nasıl" },
+             { label: "5 dk zamanlayıcı", cmd: "beş dakikalık zamanlayıcı kur" }]);
+}, 400);
+</script>
+<script src="agent.js"></script>
+<script src="settings.js"></script>
+<script src="panels.js"></script>
+<script src="live.js"></script>
+</body>
+</html>

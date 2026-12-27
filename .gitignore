@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+models/
+logs/
+data/
+configs/makineler/
+*.wav
+!assets/*.wav
+benchmarks/recordings*/
+benchmarks/samples_tts/
+benchmarks/dogrulama/
+benchmarks/wake_set/

@@ -1,0 +1,85 @@
+# Mira ayarları. Yollar proje köküne göredir.
+
+[audio]
+samplerate = 16000
+chunk = 1280            # 80 ms
+device = ""             # boş = Windows varsayılan mikrofonu; ya da cihaz adı/numarası
+cue_tail_ms = 220       # bip hoparlörden ~50-200 ms gecikmeyle çıkar; bu kadar bekleyip o sesi at (ölçüldü)
+ring_seconds = 5
+
+[ui]
+startup_sound = "assets/startup.wav"   # boş = sessiz açılış (scripts/make_sounds.py üretir)
+agent_on_sound = "assets/agent_on.wav"
+agent_off_sound = "assets/agent_off.wav"
+alarm_sound = "assets/alarm.wav"
+address = "patron"                     # hitap: patron / efendim / ad
+alternate_address = "efendim"           # arada kullanılan hitap; boş dizeyle kapatılır
+splash = true                          # açılışta simge ortaya gelir, yükleme paneli adımları gösterir
+agent = false                          # ajan modu ("kod 4" ekranı); false = askıda
+confirm = true                         # true: kapatma, kaldırma, silme gibi riskli işlerden önce onay ister; false: sormadan yapar
+ask_more = true                        # görev bitince "Başka bir isteğiniz var mı?" diye sor ve dinlemeye devam et
+follow_up_s = 20                       # sohbet cevabından sonra uyandırma beklemeden bu kadar dinle
+duck_media = true                      # Mira dinlerken/konuşurken müzik ve videonun sesini kıs, sonra geri aç
+fullscreen_orb = "gizle"               # tam ekran oyun/film öndeyken yüzen küre: "gizle" ya da "göster"
+game_mode = true                       # oyun açılınca sohbet modelini ekran kartından boşalt, sessizleş
+game_extra = []                        # oyun sayılacak ek exe adları/klasörler, ör. ["minecraft", "D:\\Oyunlar"]
+hotkey = "ctrl+alt+j"                  # (ctrl+alt+m başka uygulamada) her yerde çalışan uyandırma kısayolu; boş = kapalı
+
+[tts]
+engine = "pocket"      # Pocket TTS Türkçe (canlı, akışlı); "enpe" = Enpe Türkçe; "windows" = Tolga
+enpe_path = "models/enpe/onnx_studio"
+enpe_voice = "kadin_4"             # Enpe Female 4
+pocket_path = "models/pocket-tr"   # engine = "pocket": canlı Türkçe kadın sesi (CC BY 4.0)
+pocket_voice = "female_1"          # female_1 enerjik, female_2 sıcak, female_3 kendinden emin
+pocket_emotion = ""                # mutlu / şaşkın / sakin … boş = nötr
+voice = "Tolga"         # Windows yerleşik Türkçe ses (şimdilik tek lisans-temiz, hızlı seçenek)
+rate = 1.15
+
+[llm]
+enabled = true
+model = "qwen3:4b-instruct-2507-q4_K_M"   # Ollama model adı; önce: ollama pull qwen3:4b-instruct-2507-q4_K_M
+url = "http://127.0.0.1:11434"
+num_ctx = 4096
+keep_alive = "30m"
+
+[wake]
+enabled = true          # beklemedeyken kısa ve tam "Hey Mira" sözünü yerel olarak tanı
+model_path = "models/vosk-model-small-tr-0.3"
+barge_in = true         # Mira konuşurken çift alkış, "Hey Mira" ya da "dur" / "sus" / "yeter" onu susturur
+
+[clap]
+enabled = true
+frame_ms = 10
+rise_db = 18.0          # gürültü tabanının en az bu kadar üstü
+onset_db = 10.0         # 20 ms içinde ani yükseliş
+decay_db = 12.0         # tepeden sonra 60–80 ms içinde en az bu kadar düşüş
+max_width_ms = 50       # tepeye 6 dB yakın kalan süre en fazla
+hf_cutoff_hz = 1500
+hf_ratio = 0.35         # tepe enerjisinin bu oranı hf_cutoff üstünde olmalı
+min_abs_dbfs = -40.0
+min_gap_ms = 150
+max_gap_ms = 700
+refractory_ms = 1200
+
+[vad]
+threshold = 0.5
+silence_ms = 900        # konuşma sonu sayılacak sessizlik
+min_speech_ms = 200
+max_utterance_s = 15
+start_timeout_s = 5     # uyandıktan sonra bu kadar konuşma gelmezse vazgeç
+
+[stt]
+# Bitig: Whisper large-v3'ün Türkçe ince ayarı (Apache-2.0). 120 gerçek kayıtta doğru komut 102/120, large-v3 93/120
+# (ikisi de düzeltme + Vosk yedeğiyle). Aynı boyut ve hız.
+model_path = "models/bitig-large-v1.0-ct2"
+device = "cuda"
+compute_type = "int8_float16"
+language = "tr"
+beam_size = 1
+# doğal cümle istemi liste isteminden iyi (WER %25.3 / %26.2; zor 20 cümle %36.2 / %44.8); sızıntı stt.prompt_leak ile yakalanır
+initial_prompt = "Mira'ya bilgisayar komutları veriliyor: sesi aç, Chrome'u aç, Not Defteri'ni kapat, müziği duraklat."
+
+[docs]
+# "belgelerime göre …" yalnız bu klasörlerde arar (Mira klasörüne göre ya da tam yol). Kişisel belgeler için ekleyin,
+# ör. "C:/Users/<ad>/Documents/Faturalar". Parola/tarayıcı klasörü eklemeyin.
+folders = ["."]

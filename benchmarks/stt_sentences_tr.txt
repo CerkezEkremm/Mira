@@ -1,0 +1,100 @@
+Sesi yüzde otuz yap.
+Sesi biraz aç.
+Sesi kapat.
+Sesi tekrar aç.
+Sesi yüzde elliye çıkar.
+Sesi yüzde on azalt.
+Ses seviyesi şu an kaç?
+Sesi en sona kadar aç.
+Sesi yarıya indir.
+Müziğin sesini biraz kıs.
+Sesi yüzde yetmiş beş yap.
+Hoparlörü sustur.
+Mikrofonu kapat.
+Sesi iki kademe yükselt.
+Ses çok yüksek, biraz düşür.
+Chrome'u aç.
+Not Defteri'ni aç.
+Hesap Makinesi'ni başlat.
+Dosya Gezgini'ni aç.
+Spotify'ı çalıştır.
+Visual Studio Code'u aç.
+Görev Yöneticisi'ni aç.
+Word'ü başlat.
+Excel'i aç.
+Paint'i aç.
+Chrome'u kapat.
+Not Defteri'ni kapat.
+Spotify'ı kapat.
+Bütün tarayıcı pencerelerini kapat.
+Hesap makinesini kapat.
+Ayarlar uygulamasını aç.
+Komut istemini aç.
+Denetim Masası'nı aç.
+İndirilenler klasörünü aç.
+Masaüstündeki proje klasörünü aç.
+İşlemci kullanımı ne kadar?
+Bellek kullanımı kaç gigabayt?
+Pil yüzde kaç?
+Bilgisayar şarjda mı?
+Ekran kartı ne kadar dolu?
+Disk alanı ne kadar kaldı?
+En çok bellek kullanan program hangisi?
+İnternet bağlantım var mı?
+Bilgisayar ne zamandır açık?
+İşlemci sıcaklığı kaç derece?
+Pencereyi küçült.
+Pencereyi büyüt.
+Bütün pencereleri küçült.
+Masaüstünü göster.
+Chrome penceresini öne getir.
+Bir önceki pencereye geç.
+Ekran görüntüsü al.
+Ekran parlaklığını yüzde kırk yap.
+Parlaklığı biraz artır.
+Gece ışığını aç.
+Şarkıyı durdur.
+Müziği devam ettir.
+Sonraki şarkıya geç.
+Önceki şarkıyı çal.
+Videoyu duraklat.
+Saat kaç?
+Bugün günlerden ne?
+Bugünün tarihi ne?
+On beş dakikalık zamanlayıcı kur.
+Beş dakika sonra bana hatırlat.
+Zamanlayıcıyı iptal et.
+Yarın sabah yedide alarm kur.
+Kronometreyi başlat.
+Kalan süre ne kadar?
+Kronometreyi durdur.
+Bilgisayarı kilitle.
+Bilgisayarı uyku moduna al.
+Bilgisayarı yeniden başlat.
+Bilgisayarı kapat.
+Oturumu kapat.
+Wi-Fi'yi kapat.
+Bluetooth'u aç.
+Uçak modunu aç.
+Rahatsız etme modunu aç.
+Geri dönüşüm kutusunu boşalt.
+Mira, beni duyuyor musun?
+Mira, nasılsın?
+Bana kısa bir fıkra anlat.
+Türkiye'nin başkenti neresi?
+Yüz yirmi beş çarpı dört kaç eder?
+Kuantum bilgisayar nedir, kısaca anlat.
+İstanbul'da bugün hava nasıl?
+Bana güzel bir akşam yemeği tarifi öner.
+Python'da liste nasıl sıralanır?
+Bir kilometre kaç metredir?
+Dur.
+Bekle.
+Vazgeç.
+Tekrar et.
+Teşekkür ederim.
+Tamam, devam et.
+Ne demek istedin?
+Biraz daha yavaş konuş.
+Son komutu geri al.
+Mira, kendini kapat.

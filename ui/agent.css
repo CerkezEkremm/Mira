@@ -1,0 +1,17 @@
+/* Ajan modu: tam ekran, mor-siyah parçacık küre. Yan panel yok; veriler sahnenin içinde (canvas). */
+#agent { position: fixed; inset: 0; z-index: 60; background: #030306; opacity: 0; pointer-events: none;
+         transition: opacity .6s ease; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; color: #CECBF6; }
+body.agent #agent { opacity: 1; pointer-events: auto; }
+#agentFx { position: absolute; inset: 0; width: 100%; height: 100%; }
+#agent .a-top { position: absolute; top: 18px; left: 24px; right: 24px; display: flex; justify-content: space-between;
+                font-size: 12px; letter-spacing: .14em; color: #AFA9EC; }
+#agent .a-top b { font-weight: 500; color: #EEEDFE; }
+#agent .a-mode { position: absolute; top: 46px; left: 0; right: 0; text-align: center; font-size: 12px;
+                 letter-spacing: .2em; color: #7F77DD; }
+#agent .a-mode b { color: #EEEDFE; font-weight: 500; }
+#agent .a-say { position: absolute; left: 10%; right: 10%; bottom: 58px; text-align: center; font-size: 18px;
+                color: #EEEDFE; font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; min-height: 26px; }
+#agent .a-bottom { position: absolute; left: 24px; right: 24px; bottom: 18px; display: flex; justify-content: space-between;
+                   font-size: 11px; letter-spacing: .08em; color: #7F77DD; }
+#agent .a-bottom button { all: unset; cursor: pointer; color: #7F77DD; }
+#agent .a-bottom button:hover { color: #EEEDFE; }

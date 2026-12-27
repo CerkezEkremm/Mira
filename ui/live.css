@@ -1,0 +1,122 @@
+/* Arayüz v3: buzlu cam, aura, sağ canlı sütun; açık ve koyu tema. */
+:root {
+  --aur1: rgba(167,139,250,.85); --aur2: rgba(133,183,235,.75); --aur3: rgba(237,147,177,.70);
+  --glass: rgba(255,255,255,.55); --glass2: rgba(255,255,255,.35); --rim: rgba(255,255,255,.85);
+  --card: rgba(255,255,255,.72); --card-rim: rgba(255,255,255,.9); --deep: rgba(60,40,140,.10);
+  --me-grad: linear-gradient(135deg, #8F87EA, #A78BFA 60%, #C49BF2); --page: #EEEAF8;
+}
+html.dark {
+  --aur1: rgba(110,80,220,.55); --aur2: rgba(60,90,190,.40); --aur3: rgba(190,70,160,.35);
+  --glass: rgba(20,17,34,.62); --glass2: rgba(16,14,28,.50); --rim: rgba(175,169,236,.16);
+  --card: rgba(30,26,50,.62); --card-rim: rgba(175,169,236,.18); --deep: rgba(0,0,0,.35);
+  --me-grad: linear-gradient(135deg, #5B52C9, #7F5BD6 60%, #9B5FD0); --page: #08070E;
+}
+
+body::before { inset: -10%; background:
+  radial-gradient(38% 46% at 18% 22%, var(--aur1), transparent 70%),
+  radial-gradient(40% 50% at 82% 18%, var(--aur2), transparent 70%),
+  radial-gradient(46% 50% at 70% 92%, var(--aur3), transparent 70%);
+  filter: blur(20px); }
+body.voice::before { animation: drift 22s ease-in-out infinite alternate; }  /* beklerken durağan: kayan bulanık zemin camlı panellerin bulanıklığını her karede yeniden hesaplatıyordu (%20 ekran kartı) */
+@keyframes drift { to { transform: translate(-3%, 2%) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+
+nav.rail { margin: var(--gap) 0 var(--gap) var(--gap); background: var(--glass2); backdrop-filter: blur(24px); border: 1px solid var(--rim);
+           border-radius: 18px; box-shadow: 0 8px 30px var(--deep); }
+nav.rail button.on { background: var(--card); box-shadow: 0 4px 14px rgba(91,82,201,.22), inset 0 0 0 1px rgba(127,119,221,.25); }
+/* simge şeridi, sol panel, başlık, sohbet ve sağ panel ayrı kartlar: yan paneller aynı genişlikte, bütün aralıklar --gap */
+:root { --gap: 10px; --panel: 280px; }
+aside { width: var(--panel); background: var(--glass2); backdrop-filter: blur(24px); margin: var(--gap) 0 var(--gap) var(--gap); border-radius: 18px;
+        border: 1px solid var(--rim); box-shadow: 0 8px 30px var(--deep); }
+body.collapsed aside { margin-left: calc(-1 * var(--panel)); }
+.brand { font-weight: 700; letter-spacing: -.2px; }
+aside .search { background: var(--card); border-color: var(--rim); }
+.item.new { background: linear-gradient(90deg, rgba(127,119,221,.14), rgba(127,119,221,0)); }
+#history .item.on { background: var(--card); box-shadow: 0 2px 10px var(--deep); position: relative; }
+#history .item.on::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 3px;
+  background: linear-gradient(#A78BFA, #ED93B1); }
+
+main, body.collapsed main { margin: var(--gap); gap: var(--gap); overflow: visible; background: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+       border: 0; border-radius: 0; box-shadow: none; }
+.mid { gap: var(--gap); }
+header, .center, #live { border: 1px solid var(--rim); border-radius: 18px; backdrop-filter: blur(24px); box-shadow: 0 8px 30px var(--deep); }
+.center { background: var(--glass); overflow: hidden; }
+header, body.empty header { border-color: var(--rim); background-color: var(--glass); background-image: linear-gradient(90deg, rgba(127,119,221,.07), transparent 55%); }
+#orbHead { filter: drop-shadow(0 0 10px rgba(190,120,240,.5)); }
+
+.state { border: 1px solid transparent; font-weight: 500; }
+body[data-state="idle"] .state { background: rgba(46,157,106,.10); color: #23855A; border-color: rgba(46,157,106,.25); }
+html.dark body[data-state="idle"] .state { color: #5CCB97; }
+body[data-state="idle"] .state i { background: #2E9D6A; animation: live 2.4s ease-out 3; }
+body[data-state="listening"] .state i, body[data-state="speaking"] .state i { background: #E879F9; }
+body[data-state="processing"] .state i { background: #E3B061; }
+body[data-state="degraded"] .state i { background: #B7791F; }
+@keyframes live { 0% { box-shadow: 0 0 0 0 rgba(46,157,106,.55); } 100% { box-shadow: 0 0 0 9px rgba(46,157,106,0); } }
+
+.me { background: var(--me-grad); color: #fff; box-shadow: 0 6px 18px rgba(127,119,221,.35); border-radius: 20px 20px 6px 20px; }
+.mira { position: relative; padding-left: 40px; }
+.mira::before, .mira.fail::before { content: ""; position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: 0;
+  border: 0; border-radius: 0; background: url("mira-512.png") center / contain no-repeat;
+  filter: drop-shadow(0 0 8px rgba(190,120,240,.55)); }
+/* yalnız çalışırken ve son mesajda: her mesajda sürekli dönünce 20 mesajlı sohbet beklerken bir çekirdeği dolduruyordu */
+body.busy .mira:last-child::before { animation: wob 6s ease-in-out infinite; }
+.mira.fail::after { content: "?"; position: absolute; left: 17px; top: 15px; width: 15px; height: 15px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 10px "Segoe UI"; color: #fff; background: #B7791F; }
+@keyframes wob { 50% { transform: rotate(10deg) scale(1.06); } }
+.mira .meta { display: block; margin-top: 6px; font: 11.5px "Segoe UI"; color: var(--sub); }
+
+.msg.mira .chips { align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--card-rim);
+  box-shadow: 0 1px 0 var(--rim) inset, 0 8px 24px var(--deep); backdrop-filter: blur(16px); }
+.msg.mira .chips .chip.undo { margin-left: auto; padding: 5px 12px; }
+.answers .btn.main { background: linear-gradient(135deg, #7F77DD, #A78BFA); box-shadow: 0 4px 12px rgba(127,119,221,.4); }
+
+form { background: var(--card); backdrop-filter: blur(20px); border: 1px solid var(--rim);
+       box-shadow: 0 0 0 4px rgba(127,119,221,.08), 0 14px 40px var(--deep); }
+button.send { background: linear-gradient(135deg, #7F77DD, #A78BFA); box-shadow: 0 4px 12px rgba(127,119,221,.45); }
+#sugg { max-width: 760px; margin: 0 auto 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#sugg:empty { display: none; }
+body.busy #sugg, body.voice #sugg { opacity: 0; pointer-events: none; }
+#sugg button { width: auto; height: auto; padding: 6px 12px; border-radius: 99px; font: 12.5px "Segoe UI"; white-space: nowrap;
+  color: var(--text); background: var(--card); border: 1px solid var(--rim); box-shadow: 0 2px 8px var(--deep); }
+#sugg button:hover { color: var(--accent2); border-color: var(--edge-hi); }
+.center #log { padding: 12px 30px 24px; }
+.center footer { padding: 0 30px 22px; }
+
+#live { width: var(--panel); flex: none; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+  background: var(--glass2); }
+@media (max-width: 1060px) { #live { display: none; } }
+#live h4 { margin: 0 0 8px; font: 600 11.5px "Segoe UI"; letter-spacing: .6px; text-transform: uppercase; color: var(--sub); }
+#live .card { background: var(--card); border: 1px solid var(--card-rim); border-radius: 16px; padding: 14px; cursor: pointer;
+  box-shadow: 0 1px 0 var(--rim) inset, 0 8px 24px var(--deep); backdrop-filter: blur(16px); transition: border-color .15s, transform .15s; }
+#live .card:hover { border-color: var(--edge-hi); transform: translateY(-1px); }
+#live .muted { padding: 0; }
+#live .np { display: flex; gap: 12px; align-items: center; }
+.cover { width: 50px; height: 50px; border-radius: 12px; flex: none;
+  background: url("mira-512.png") center / 68% no-repeat, linear-gradient(145deg, #F4EEFF, #E9E3FB); }
+html.dark .cover { background: url("mira-512.png") center / 68% no-repeat, linear-gradient(145deg, #2A2442, #1B1730); }
+.npt { min-width: 0; } .npt b, .npt small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.npt b { font-size: 14px; } .npt small { color: var(--sub); font-size: 12.5px; }
+.prog { height: 4px; background: var(--line); border-radius: 4px; margin: 12px 0 2px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: linear-gradient(90deg, #7F77DD, #ED93B1); transition: width 1s linear; }
+.ctrls { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: var(--sub); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ctrls .mbtn { margin-left: auto; display: flex; }
+.ctrls .mbtn button { width: 28px; height: 28px; } .ctrls .mbtn svg { width: 15px; height: 15px; }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; }
+.eq i { width: 3px; height: 3px; background: #A78BFA; border-radius: 2px; }
+.eq.on i { animation: eq 1s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: .2s } .eq i:nth-child(3) { animation-delay: .4s } .eq i:nth-child(4) { animation-delay: .1s }
+@keyframes eq { 0%,100% { height: 3px } 50% { height: 12px } }
+#live .sys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 4px; padding: 14px 12px; }
+.g { display: flex; align-items: center; gap: 7px; min-width: 0; } .g[hidden] { display: none; }
+.ring { --p: 0; width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); }
+.ring::before { content: attr(data-v); width: 29px; height: 29px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 10.5px "Segoe UI"; background: var(--field); color: var(--text); }
+.g b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; } .g small { color: var(--sub); font-size: 11.5px; white-space: nowrap; }
+.up { display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
+.up > div { display: flex; gap: 9px; align-items: center; min-width: 0; }
+.up time { min-width: 44px; font-weight: 600; color: var(--accent2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.up .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+html.theming, html.theming *, html.theming *::before, html.theming *::after { transition: none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: ease; }

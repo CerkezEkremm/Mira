@@ -1,0 +1,33 @@
+# Bağımsız doğrulama: bu cümleler geliştirmede KULLANILMADI. Normal hızla, kendi tonunuzla okuyun.
+# Kayıt: .venv\Scripts\python benchmarks\record_stt.py --sentences benchmarks\dogrulama_cumleleri.txt --dir benchmarks\dogrulama\<ad>
+# Ölçüm: .venv\Scripts\python benchmarks\eval_stages.py --dirs benchmarks\dogrulama\<ad> --out sonuc.json
+Ajan moduna geç.
+Ajan modundan çık.
+Sesi biraz kıs.
+Sesi kısma, böyle kalsın.
+Sesi yüzde on beş yap.
+Sesi yüzde elli yap.
+On beş dakikalık zamanlayıcı kur.
+Elli dakika sonra haber ver.
+Chrome'u aç.
+Chrome'u açma.
+Spotify'ı kapat.
+Not Defteri'ni başlat.
+Visual Studio Code'u aç.
+Hesap makinesini kapat.
+Bilgisayarı yeniden başlat.
+Bilgisayarı kapatma.
+Müziği duraklat.
+Sonraki şarkıya geç.
+Ekran parlaklığını yüzde otuz yap.
+Gece ışığını aç.
+Saat kaç?
+Pil yüzde kaç?
+Hangi uygulama en çok bellek kullanıyor?
+Masaüstündeki rapor klasörünü aç.
+Kızım sesi açtı, biraz gürültü var.
+Saat kaçta geliyorsun?
+Bugün biraz yorgunum.
+Akşam yemeğinde ne yesem?
+Dün akşam güzel bir film izledim.
+Hafta sonu için bir fikrin var mı?
