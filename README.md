@@ -6,8 +6,12 @@
 Windows'tan geri okuyup doğrular ve sesli cevap verir. Ses tanıma, sohbet modeli ve konuşma sesi kendi bilgisayarında
 çalışır; ücretli API ya da hesap gerekmez.
 
+> **Bu bir prototiptir.** Tek bir geliştirici tarafından, tek bir bilgisayarda denenerek yapıldı; hatalar ve eksikler
+> olabilir. Yalnız Windows 11 içindir; Mac ve Linux'ta çalışmaz.
+
 *A local, Turkish-speaking voice assistant for Windows. Speech recognition, chat and speech synthesis all run on your own
-PC. The interface, commands and documentation are in Turkish.*
+PC. The interface, commands and documentation are in Turkish. This is a prototype for Windows 11 only; it does not run on
+macOS or Linux.*
 
 ![Mira ana ekranı](docs/ekran.png)
 
@@ -82,6 +86,7 @@ Ayarlar uygulama içinden ya da `configs/settings.toml` dosyasından değişir.
   (YouTube Music) isteklerinde sorgu ilgili servise gider. Güncelleme komutları WinGet ve Windows Update'i kullanır.
 
 ## Bilinen sınırlar
+- `KUR.bat` ile sıfırdan tam kurulum ve NVIDIA kartı olmayan bilgisayarlar henüz baştan sona denenmedi.
 - "Hey Mira" uzaktan ya da gürültüde her zaman duyulmaz; en güvenilir yol çift alkış ve kısayoldur.
 - Yalnız Türkçe anlar ve konuşur.
 - Performans modu komutları Game Garaj Kontrol Merkezi içindir; diğer bilgisayarlarda Windows güç planları kullanılır.
